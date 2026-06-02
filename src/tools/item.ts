@@ -6,7 +6,7 @@ import { mcpError } from "../utils/mcp-error.js";
 interface JsonLdProduct {
   readonly name?: string;
   readonly description?: string;
-  readonly image?: readonly string[];
+  readonly image?: string | readonly string[];
   readonly offers?: {
     readonly price?: number;
     readonly priceCurrency?: string;
@@ -156,12 +156,15 @@ function buildItemDetail(
     lines.push("");
   }
 
-  if (jsonLd?.image && jsonLd.image.length > 0) {
-    lines.push(`## Photos (${jsonLd.image.length})`);
-    jsonLd.image.forEach((url, i) => {
-      lines.push(`${i + 1}. ${url}`);
-    });
-    lines.push("");
+  if (jsonLd?.image) {
+    const images = Array.isArray(jsonLd.image) ? jsonLd.image : [jsonLd.image];
+    if (images.length > 0) {
+      lines.push(`## Photos (${images.length})`);
+      images.forEach((url, i) => {
+        lines.push(`${i + 1}. ${url}`);
+      });
+      lines.push("");
+    }
   }
 
   lines.push(`**URL:** ${itemUrl}`);
